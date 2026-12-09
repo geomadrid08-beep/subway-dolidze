@@ -1,36 +1,53 @@
-import express from "express";
-import { GoogleGenAI } from "@google/genai";
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 
-const app = express();
-app.use(express.json());
+public class SugroAiClient {
 
-// API key reads automatically from GEMINI_API_KEY environment variable on Render
-const ai = new GoogleGenAI({});
-const port = process.env.PORT || 3000;
+    public static void main(String[] args) {
+        String endpoint = "https://subway-dolidze-3.onrender.com/api/chat";
+        String prompt = "გამარჯობა SUGRO AI! მითხარი მოკლე ფაქტი კოსმოსზე.";
 
-app.get("/", (req, res) => {
-  res.json({ status: "ok", message: "Gemini API server is running" });
-});
+        // Escape quotes/newlines safely for JSON
+        String jsonBody = String.format(
+            "{\"app\":\"SUGRO AI\",\"mode\":\"chat\",\"prompt\":\"%s\"}",
+            escapeJson(prompt)
+        );
 
-app.post("/api/generate", async (req, res) => {
-  try {
-    const { prompt } = req.body;
-    if (!prompt) {
-      return res.status(400).json({ error: "Missing 'prompt' in request body" });
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .timeout(Duration.ofSeconds(20))
+                .header("Content-Type", "application/json; charset=UTF-8")
+                .header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        try {
+            HttpResponse<String> response = client.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+            );
+
+            System.out.println("Status Code: " + response.statusCode());
+            System.out.println("Response JSON:\n" + response.body());
+        } catch (Exception e) {
+            System.err.println("Request failed: " + e.getMessage());
+        }
     }
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-    });
-
-    res.json({ text: response.text });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: error.message || "Failed to generate response" });
-  }
-});
-
-app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
-});
+    private static String escapeJson(String text) {
+        if (text == null) return "";
+        return text
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t");
+    }
+}
