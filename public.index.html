@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>Sugro AI - Auth</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; background: #131314; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .auth-container { background: #1e1f20; padding: 2rem; border-radius: 8px; width: 300px; }
+        .tab-btn { background: none; border: none; color: #aaa; padding: 10px; cursor: pointer; width: 50%; }
+        .tab-btn.active { color: #fff; border-bottom: 2px solid #8ab4f8; }
+        input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; background: #131314; border: 1px solid #333; color: #fff; border-radius: 4px; }
+        button.submit-btn { width: 100%; padding: 10px; background: #8ab4f8; border: none; border-radius: 4px; color: #000; font-weight: bold; cursor: pointer; }
+        .link { font-size: 12px; color: #8ab4f8; cursor: pointer; text-align: right; display: block; margin-top: 5px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div>
+            <button class="tab-btn active" onclick="switchTab('login')">შესვლა</button>
+            <button class="tab-btn" onclick="switchTab('register')">რეგისტრაცია</button>
+        </div>
+
+        <form id="login-form">
+            <input type="email" placeholder="ელ-ფოსта" required>
+            <input type="password" placeholder="პაროლი" required>
+            <button type="submit" class="submit-btn" onclick="handleAuth(event, 'login')">შესვლა</button>
+            <span class="link" onclick="toggleReset(true)">დაგავიწყდა პაროლი?</span>
+        </form>
+
+        <form id="register-form" class="hidden">
+            <input type="text" placeholder="სახელი" required>
+            <input type="email" placeholder="ელ-ფოსта" required>
+            <input type="password" placeholder="პაროლი" required>
+            <button type="submit" class="submit-btn" onclick="handleAuth(event, 'register')">რეგისტრაცია</button>
+        </form>
+
+        <form id="reset-form" class="hidden">
+            <input type="email" placeholder="შეიყვანეთ ელ-ფოსта" required>
+            <button type="submit" class="submit-btn" onclick="handleReset(event)">კოდის მიღება</button>
+            <span class="link" onclick="toggleReset(false)">უკან შესვლაზე</span>
+        </form>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+            document.getElementById('reset-form').classList.add('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.textContent === (tab === 'login' ? 'შესვლა' : 'რეგისტრაცია')));
+        }
+
+        function toggleReset(show) {
+            document.getElementById('login-form').classList.toggle('hidden', show);
+            document.getElementById('reset-form').classList.toggle('hidden', !show);
+        }
+
+        function handleAuth(e, type) { e.preventDefault(); alert(type + ' შესრულებულია'); }
+        function handleReset(e) { e.preventDefault(); alert('აღდგენის კოდი გაიგზავნა მეილზე'); }
+    </script>
+</body>
+</html>
