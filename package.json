@@ -1,32 +1,12 @@
 {
-  "app": {
-    "name": "SUGRO AI",
-    "version": "1.0.0",
-    "theme": "dark",
-    "language": "ka"
+  "name": "gemini-api-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
   },
-  "backend": {
-    "provider": "gemini",
-    "model": "gemini-2.5-flash",
-    "baseUrl": "https://subway-dolidze-3.onrender.com",
-    "timeoutMs": 15000
-  },
-  "capabilities": {
-    "chat": true,
-    "imageGeneration": true,
-    "videoGeneration": true,
-    "defaultAspectRatio": "16:9"
-  },
-  "presets": [
-    {
-      "id": "coder",
-      "label": "Coder",
-      "temperature": 0.2
-    },
-    {
-      "id": "creative",
-      "label": "Creative",
-      "temperature": 0.9
-    }
-  ]
+  "dependencies": {
+    "@google/genai": "^1.46.0",
+    "express": "^4.21.2"
+  }
 }
